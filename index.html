@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>SKYBOUND | Bird Adventure</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{
+  min-height:100vh;
+  background:
+    radial-gradient(ellipse at 50% 40%,#315e59 0%,transparent 55%),
+    linear-gradient(135deg,#101e2b,#172b37 55%,#101b27);
+  color:#f5f3e8;
+  font-family:Arial,sans-serif;
+  overflow:hidden;
+}
+#game{
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:38px;
+  padding:20px;
+  position:relative;
+}
+#game:before{
+  content:"";
+  position:absolute;
+  inset:0;
+  opacity:.13;
+  background-image:radial-gradient(#c5d7b8 1px,transparent 1px);
+  background-size:28px 28px;
+  pointer-events:none;
+}
+.side{
+  position:relative;
+  z-index:2;
+  width:245px;
+  display:flex;
+  flex-direction:column;
+  gap:17px;
+}
+.brand{
+  font-size:13px;
+  letter-spacing:4px;
+  color:#b8d6b7;
+  font-weight:bold;
+}
+.side h2{font-size:25px;margin-top:5px}
+.side p{color:#b5c5c0;font-size:13px;line-height:1.6}
+.info-card{
+  padding:19px;
+  border:1px solid #ffffff20;
+  border-radius:18px;
+  background:linear-gradient(145deg,#ffffff12,#ffffff05);
+  box-shadow:0 12px 30px #0002;
+}
+.info-card h3{
+  color:#e8d39c;
+  font-size:14px;
+  letter-spacing:1px;
+  margin-bottom:14px;
+}
+.info-row{
+  display:flex;
+  align-items:center;
+  gap:11px;
+  margin:12px 0;
+  font-size:13px;
+  color:#d9e5dc;
+}
+.symbol{
+  width:34px;height:34px;
+  display:grid;place-items:center;
+  border-radius:10px;
+  background:#d5bd7930;
+  font-size:17px;
+}
+.small{font-size:11px;color:#a9bdb4}
+.stat{
+  display:flex;
+  justify-content:space-between;
+  margin-top:12px;
+  font-size:13px;
+  color:#d7e4d8;
+}
+.stat strong{color:#f3d68d}
+.tip{
+  border-left:3px solid #d5b875;
+  padding-left:12px;
+  font-size:13px;
+  line-height:1.6;
+  color:#c5d6cb;
+}
+#bestScore{font-size:28px;color:#f3d68d;font-weight:bold}
+#scene{
+  width:420px;
+  height:720px;
+  flex:none;
+  position:relative;
+  overflow:hidden;
+  border:4px solid #f7e7bd;
+  border-radius:24px;
+  background:linear-gradient(#42b6e8,#a7e8d3 78%,#f2d49a);
+  box-shadow:0 25px 70px #0008,0 0 35px #d6c58b22;
+  transform-origin:center center;
+}
+.sun{
+  position:absolute;width:75px;height:75px;border-radius:50%;
+  background:#ffb35e;top:65px;right:48px;
+  box-shadow:0 0 35px #ffe5a0;
+}
+.cloud{
+  position:absolute;width:105px;height:30px;
+  background:#fff;border-radius:30px;opacity:.8;
+}
+.cloud:before,.cloud:after{
+  content:"";position:absolute;background:white;border-radius:50%;
+}
+.cloud:before{width:42px;height:42px;left:17px;top:-20px}
+.cloud:after{width:53px;height:53px;right:13px;top:-27px}
+.c1{top:125px;left:35px}
+.c2{top:235px;right:20px;transform:scale(.8)}
+.c3{top:315px;left:135px;transform:scale(.65)}
+.mountain{
+  position:absolute;bottom:75px;width:0;height:0;
+  border-left:150px solid transparent;
+  border-right:150px solid transparent;
+  border-bottom:190px solid #76b99b;
+}
+.m1{left:-95px}
+.m2{left:115px;border-bottom-color:#5eaa8c}
+.m3{right:-120px;border-bottom-color:#86c5a0}
+.hill{
+  position:absolute;bottom:45px;width:600px;height:120px;
+  border-radius:50% 50% 0 0;background:#78c66e;
+}
+.hill2{
+  position:absolute;bottom:35px;left:-150px;width:650px;height:95px;
+  border-radius:50% 50% 0 0;background:#54ad60;
+}
+#pipes{position:absolute;inset:0}
+.pipe{
+  position:absolute;width:72px;
+  background:linear-gradient(90deg,#7a5838,#b88a54 45%,#765033);
+  border:5px solid #63452e;border-radius:8px;
+  box-shadow:inset 7px 0 0 #d0a36a,5px 5px 0 #0002;
+}
+.pipe:after{
+  content:"";position:absolute;left:-11px;width:84px;height:25px;
+  background:linear-gradient(#d3a66b,#8a613d);
+  border:5px solid #63452e;border-radius:7px;
+}
+.pipe.top:after{bottom:-5px}
+.pipe.bottom:after{top:-5px}
+#bird{
+  position:absolute;width:65px;height:58px;
+  left:88px;top:320px;z-index:5;
+  filter:drop-shadow(2px 5px 3px #0004);
+  transform-origin:center;
+}
+#bird svg{width:100%;height:100%;display:block}
+#ground{
+  position:absolute;bottom:0;width:100%;height:48px;
+  background:repeating-linear-gradient(90deg,#b9a16a 0 25px,#cbb47b 25px 50px);
+  border-top:8px solid #5e9b49;z-index:8;
+}
+#score{
+  position:absolute;top:28px;width:100%;text-align:center;
+  font-size:46px;font-weight:900;color:white;
+  text-shadow:3px 4px 0 #4c785d;z-index:10;
+}
+#hint{
+  position:absolute;bottom:62px;width:100%;text-align:center;
+  font-size:13px;color:white;font-weight:bold;
+  text-shadow:1px 2px 3px #345;z-index:9;
+}
+#overlay{
+  position:absolute;inset:0;z-index:20;
+  display:flex;align-items:center;justify-content:center;
+  background:#173b4b55;
+}
+.panel{
+  width:310px;padding:28px 22px;border-radius:25px;
+  background:#fff8e8;text-align:center;
+  border:5px solid #a77a4e;
+  box-shadow:0 10px 0 #654b35,0 15px 30px #0003;
+}
+.panel h1{color:#397d64;font-size:34px;margin-bottom:8px}
+.panel p{color:#67523c;font-size:16px;line-height:1.5;margin:12px 0 20px}
+button{
+  border:0;border-radius:14px;background:#e99d3b;color:white;
+  font-size:20px;font-weight:bold;padding:14px 32px;
+  box-shadow:0 5px 0 #a96328;touch-action:manipulation;
+}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 #a96328}
+.hidden{display:none!important}
+.footer{font-size:10px;color:#839a91;text-align:center;letter-spacing:2px}
+@media(max-width:1000px){
+  .side{display:none}
+  #game{padding:0}
+  #scene{border-radius:0;border:0}
+}
+@media(max-height:740px) and (min-width:1001px){
+  #game{gap:18px;padding:8px}
+  .side{width:210px;gap:10px}
+  .info-card{padding:13px}
+}
+</style>
+</head>
+<body>
+
+<div id="game">
+
+  <aside class="side">
+    <div>
+      <div class="brand">THE ADVENTURE BEGINS</div>
+      <h2>Welcome to<br>Skybound.</h2>
+      <p>Take flight through a beautiful world. Dodge the ancient pillars and beat your highest score.</p>
+    </div>
+
+    <div class="info-card">
+      <h3>HOW TO PLAY</h3>
+      <div class="info-row"><div class="symbol">👆</div><div>Tap the screen<br><span class="small">Make your bird fly</span></div></div>
+      <div class="info-row"><div class="symbol">🪽</div><div>Control your flight<br><span class="small">Stay between pillars</span></div></div>
+      <div class="info-row"><div class="symbol">🏆</div><div>Beat your record<br><span class="small">Earn more points</span></div></div>
+    </div>
+
+    <div class="info-card">
+      <h3>YOUR RECORD</h3>
+      <div id="bestScore">0</div>
+      <div class="small">PERSONAL BEST</div>
+      <div class="stat"><span>Current score</span><strong id="currentScore">0</strong></div>
+    </div>
+
+    <div class="footer">SKYBOUND • BIRD ADVENTURE</div>
+  </aside>
+
+  <main id="scene">
+    <div class="sun"></div>
+    <div class="cloud c1"></div>
+    <div class="cloud c2"></div>
+    <div class="cloud c3"></div>
+    <div class="mountain m1"></div>
+    <div class="mountain m2"></div>
+    <div class="mountain m3"></div>
+    <div class="hill"></div>
+    <div class="hill2"></div>
+    <div id="pipes"></div>
+
+    <div id="bird">
+      <svg viewBox="0 0 100 85">
+        <path d="M19 47 L2 35 L8 54 L1 66 L27 61" fill="#E99B35" stroke="#A95C20" stroke-width="3" stroke-linejoin="round"/>
+        <ellipse cx="48" cy="46" rx="34" ry="27" fill="#F8C94F" stroke="#B87927" stroke-width="3"/>
+        <ellipse cx="52" cy="56" rx="22" ry="15" fill="#FFF0C5"/>
+        <path d="M27 44 Q35 22 57 37 Q72 51 49 58 Q33 61 27 44Z" fill="#E99A35" stroke="#B87927" stroke-width="3"/>
+        <path d="M33 44 Q40 38 47 43 M36 51 Q44 45 53 49" fill="none" stroke="#FCE0A0" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="63" cy="25" r="23" fill="#FFD966" stroke="#B87927" stroke-width="3"/>
+        <ellipse cx="72" cy="23" rx="7" ry="9" fill="white"/>
+        <circle cx="74" cy="24" r="4" fill="#252525"/>
+        <circle cx="75" cy="22" r="1.7" fill="white"/>
+        <circle cx="83" cy="34" r="5" fill="#F49A83" opacity=".8"/>
+        <path d="M83 37 L100 42 L83 49 Q77 44 83 37Z" fill="#F07832" stroke="#A95021" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M49 7 Q44 -2 55 3 Q61 5 61 10" fill="#E99A35" stroke="#B87927" stroke-width="2.5"/>
+      </svg>
+    </div>
+
+    <div id="score">0</div>
+    <div id="hint">TAP ANYWHERE TO FLY</div>
+    <div id="ground"></div>
+
+    <div id="overlay">
+      <div class="panel">
+        <h1 id="title">SKYBOUND</h1>
+        <p id="message">A little bird, a big adventure!<br>Tap to fly and avoid the ancient pillars.</p>
+        <button id="start">PLAY NOW</button>
+      </div>
+    </div>
+  </main>
+
+  <aside class="side">
+    <div class="info-card">
+      <h3>THE WORLD</h3>
+      <div class="info-row"><div class="symbol">☀️</div><div>Sunny skies<br><span class="small">A beautiful day to fly</span></div></div>
+      <div class="info-row"><div class="symbol">🌳</div><div>Green valleys<br><span class="small">Explore the landscape</span></div></div>
+      <div class="info-row"><div class="symbol">🏛️</div><div>Ancient pillars<br><span class="small">Watch out for obstacles</span></div></div>
+    </div>
+
+    <div class="info-card">
+      <h3>FLIGHT TIPS</h3>
+      <div class="tip">Small, controlled taps can help you maintain a steady flight.</div>
+      <br>
+      <div class="tip">Look ahead and prepare for the next gap.</div>
+    </div>
+
+    <div class="info-card">
+      <h3>GAME CONTROLS</h3>
+      <div class="info-row"><div class="symbol">👆</div><div>Mobile: Tap screen</div></div>
+      <div class="info-row"><div class="symbol">⌨️</div><div>PC: Space / Arrow Up</div></div>
+      <div class="small">Avoid the pillars and the ground.</div>
+    </div>
+
+    <div class="info-card">
+      <h3>YOUR MISSION</h3>
+      <p>Fly as far as possible. Every pillar you pass adds one point. How high can you score?</p>
+    </div>
+    <div class="footer">MADE FOR ADVENTURERS</div>
+  </aside>
+
+</div>
+
+<script>
+(()=>{
+const scene=document.getElementById("scene");
+const bird=document.getElementById("bird");
+const pipesBox=document.getElementById("pipes");
+const scoreBox=document.getElementById("score");
+const overlay=document.getElementById("overlay");
+const title=document.getElementById("title");
+const message=document.getElementById("message");
+const startButton=document.getElementById("start");
+const hint=document.getElementById("hint");
+const bestBox=document.getElementById("bestScore");
+const currentBox=document.getElementById("currentScore");
+
+let state="ready",birdY=320,velocity=0,score=0,pipes=[],lastTime=0;
+const W=420,H=720,birdX=88,birdW=65,birdH=58;
+
+let best=0;
+try{best=Number(localStorage.getItem("skyboundBest"))||0}catch(e){}
+bestBox.textContent=best;
+
+function resize(){
+ const scale=Math.min(window.innerWidth/W,window.innerHeight/H);
+ scene.style.transform=`scale(${scale})`;
+}
+window.addEventListener("resize",resize);
+resize();
+
+function makePipe(x){
+ const gap=175;
+ const gapY=220+Math.random()*220;
+ const top=document.createElement("div");
+ const bottom=document.createElement("div");
+ top.className="pipe top";
+ bottom.className="pipe bottom";
+ pipesBox.append(top,bottom);
+ return{x,gapY,gap,top,bottom,passed:false};
+}
+
+function drawPipes(){
+ pipes.forEach(p=>{
+  const topHeight=p.gapY-p.gap/2;
+  const bottomY=p.gapY+p.gap/2;
+  p.top.style.left=p.x+"px";
+  p.top.style.top="0";
+  p.top.style.height=topHeight+"px";
+  p.bottom.style.left=p.x+"px";
+  p.bottom.style.top=bottomY+"px";
+  p.bottom.style.height=(H-48-bottomY)+"px";
+ });
+}
+
+function resetGame(){
+ pipes.forEach(p=>{p.top.remove();p.bottom.remove()});
+ pipes=[];
+ birdY=320;velocity=0;score=0;
+ scoreBox.textContent="0";
+ currentBox.textContent="0";
+ bird.style.top=birdY+"px";
+ bird.style.transform="rotate(0deg)";
+ pipes.push(makePipe(470),makePipe(720));
+ drawPipes();
+}
+
+function flap(){
+ if(state==="ready"){startGame();return}
+ if(state==="running")velocity=-7.2;
+}
+
+function startGame(){
+ resetGame();
+ state="running";
+ overlay.classList.add("hidden");
+ hint.textContent="TAP TO FLY";
+ flap();
+}
+
+function gameOver(){
+ if(state!=="running")return;
+ state="over";
+ if(score>best){
+  best=score;
+  bestBox.textContent=best;
+  try{localStorage.setItem("skyboundBest",String(best))}catch(e){}
+ }
+ title.textContent="GAME OVER";
+ message.innerHTML="Your score: <b>"+score+"</b><br>Ready for another adventure?";
+ startButton.textContent="PLAY AGAIN";
+ overlay.classList.remove("hidden");
+ hint.textContent="";
+}
+
+function hitTest(p){
+ const bx=birdX+12,by=birdY+10,bw=40,bh=37;
+ if(bx+bw>p.x&&bx<p.x+72){
+  const topEnd=p.gapY-p.gap/2;
+  const bottomStart=p.gapY+p.gap/2;
+  if(by<topEnd||by+bh>bottomStart)return true;
+ }
+ return false;
+}
+
+function update(delta){
+ if(state!=="running")return;
+ const step=Math.min(delta/16.67,2);
+ velocity+=.38*step;
+ birdY+=velocity*step;
+ if(birdY<0||birdY+birdH>H-48){gameOver();return}
+ bird.style.top=birdY+"px";
+ bird.style.transform=`rotate(${Math.max(-25,Math.min(65,velocity*5))}deg)`;
+
+ pipes.forEach(p=>{
+  p.x-=2.6*step;
+  if(!p.passed&&p.x+72<birdX){
+   p.passed=true;score++;
+   scoreBox.textContent=score;
+   currentBox.textContent=score;
+  }
+  if(hitTest(p))gameOver();
+ });
+ pipes=pipes.filter(p=>{
+  if(p.x < -100){p.top.remove();p.bottom.remove();return false}
+  return true;
+ });
+ if(pipes.length<3){
+  const lastX=pipes.length?Math.max(...pipes.map(p=>p.x)):420;
+  pipes.push(makePipe(lastX+250));
+ }
+ drawPipes();
+}
+
+function loop(time){
+ const delta=lastTime?time-lastTime:16.67;
+ lastTime=time;
+ update(delta);
+ requestAnimationFrame(loop);
+}
+
+scene.addEventListener("pointerdown",e=>{
+ if(e.target.closest("button"))return;
+ e.preventDefault();
+ flap();
+},{passive:false});
+
+startButton.addEventListener("click",e=>{
+ e.stopPropagation();
+ startGame();
+});
+
+document.addEventListener("keydown",e=>{
+ if(e.code==="Space"||e.code==="ArrowUp"){
+  e.preventDefault();flap();
+ }
+});
+
+resetGame();
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
